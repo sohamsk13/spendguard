@@ -24,7 +24,7 @@ def compiled(text: str):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "llm": llm.enabled(), "version": app.version}
+    return {"ok": True, "llm": llm.enabled(), "llm_model": llm.MODEL if llm.enabled() else None, "llm_stats": llm.STATS, "version": app.version}
 
 
 @app.post("/v1/analyze")
