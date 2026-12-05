@@ -3,6 +3,7 @@ import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recha
 import { Play, Send, Save } from 'lucide-react';
 import { api, inr, User } from '../api';
 import { Risk } from './Claims';
+import { Avatar } from '../ui';
 
 export function Employees() {
   const [rows, setRows] = useState<any[] | null>(null);
@@ -11,11 +12,11 @@ export function Employees() {
   const label: any = { flagged_rate: 'Flagged claims', rejected_rate: 'Rejected claims', weekend_share: 'Weekend claims', round_amount_share: 'Round amounts', spend_vs_peers: 'High spend vs peers', avg_anomaly: 'Unusual amounts' };
   return (
     <>
-      <div className="top"><div><h1>Employee risk</h1><div className="sub">Risk score 0 to 100 from claim patterns compared with peers: flag rate, rejections, weekend and round-number habits, spend and anomaly scores.</div></div></div>
+      <div className="top"><div><div className="crumb">Workspace</div><h1>Employee risk</h1><div className="sub">Risk score 0 to 100 from claim patterns compared with peers: flag rate, rejections, weekend and round-number habits, spend and anomaly scores.</div></div></div>
       {err && <div className="err">{err}</div>}
       <div className="card">{!rows ? <div className="empty"><span className="spin" /></div> : (
         <table><thead><tr><th>Employee</th><th>Team</th><th className="right">Spend</th><th className="right">Claims</th><th className="right">Flagged</th><th>Risk</th><th>Main drivers</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.employee_id}><td><b>{r.name}</b></td><td>{r.team}</td><td className="right">{inr(r.total_spend)}</td><td className="right">{r.claims}</td><td className="right">{r.flagged}</td><td style={{ width: 160 }}><Risk v={r.risk} /></td>
+          <tbody>{rows.map((r) => <tr key={r.employee_id}><td><div className="person"><Avatar name={r.name} size="sm" /><b>{r.name}</b></div></td><td>{r.team}</td><td className="right">{inr(r.total_spend)}</td><td className="right">{r.claims}</td><td className="right">{r.flagged}</td><td style={{ width: 160 }}><Risk v={r.risk} /></td>
             <td>{(r.drivers || []).map((d: string) => <span key={d} className="chip medium" style={{ marginRight: 4 }}>{label[d] || d}</span>)}{!(r.drivers || []).length && <span className="muted">Normal pattern</span>}</td></tr>)}</tbody></table>)}</div>
     </>
   );
@@ -34,8 +35,8 @@ export function Ask() {
   };
   return (
     <>
-      <div className="top"><div><h1>Ask finance</h1><div className="sub">Plain-English questions become safe, read-only SQL over claims. You always see the query that ran.</div></div></div>
-      <div className="card"><div className="row"><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask(q)} placeholder="Who spent the most on travel in Q3?" /><button className="btn" disabled={busy} onClick={() => ask(q)}>{busy ? <span className="spin" /> : <Send size={16} />} Ask</button></div>
+      <div className="top"><div><div className="crumb">Workspace</div><h1>Ask finance</h1><div className="sub">Plain-English questions become safe, read-only SQL over claims. You always see the query that ran.</div></div></div>
+      <div className="card"><div className="row"><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ask(q)} placeholder="Who spent the most on travel in Q3?" /><button className="btn primary" disabled={busy} onClick={() => ask(q)}>{busy ? <span className="spin" /> : <Send size={16} />} Ask</button></div>
         <div className="suggest" style={{ marginTop: 12 }}>{SUGGEST.map((s) => <button key={s} onClick={() => ask(s)}>{s}</button>)}</div></div>
       {thread.map((t, i) => (
         <div className="card" key={i} style={{ marginTop: 16 }}><b>{t.question}</b>
@@ -43,7 +44,7 @@ export function Ask() {
             <div className="muted" style={{ marginTop: 4 }}>{t.explanation} · scope: {t.scope} · via {t.mode === 'llm' ? 'LLM' : 'rule parser'}</div>
             {t.rows.length === 0 ? <div className="empty">No matching claims.</div> : <>
               <table style={{ marginTop: 10 }}><thead><tr>{t.columns.map((c: string) => <th key={c}>{c}</th>)}</tr></thead><tbody>{t.rows.map((r: any, n: number) => <tr key={n}>{t.columns.map((c: string) => <td key={c}>{['total', 'avg_claim'].includes(c) ? inr(r[c]) : String(r[c])}</td>)}</tr>)}</tbody></table>
-              {t.rows.length > 1 && t.columns.includes('total') && <ResponsiveContainer width="100%" height={Math.max(120, t.rows.length * 30)}><BarChart data={t.rows.map((r: any) => ({ name: r[t.columns[0]], total: Number(r.total) }))} layout="vertical" margin={{ left: 60 }}><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} /><Tooltip formatter={(v: any) => inr(v)} /><Bar isAnimationActive={false} dataKey="total" fill="#4f46e5" radius={6} barSize={14} /></BarChart></ResponsiveContainer>}</>}
+              {t.rows.length > 1 && t.columns.includes('total') && <ResponsiveContainer width="100%" height={Math.max(120, t.rows.length * 30)}><BarChart data={t.rows.map((r: any) => ({ name: r[t.columns[0]], total: Number(r.total) }))} layout="vertical" margin={{ left: 60 }}><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} /><Tooltip formatter={(v: any) => inr(v)} /><Bar isAnimationActive={false} dataKey="total" fill="#5b4bf5" radius={6} barSize={12} /></BarChart></ResponsiveContainer>}</>}
             <div className="sql">{t.sql}</div></>}
         </div>))}
     </>
@@ -61,10 +62,10 @@ export function PolicyPage({ user }: { user: User }) {
   const rules = p.compiled?.rules || [];
   return (
     <>
-      <div className="top"><div><h1>Expense policy</h1><div className="sub">Written in plain English. AI turns each numbered clause into an enforceable rule and cites the clause on every decision. Version {p.version}.</div></div></div>
+      <div className="top"><div><div className="crumb">Workspace</div><h1>Expense policy</h1><div className="sub">Written in plain English. AI turns each numbered clause into an enforceable rule and cites the clause on every decision. Version {p.version}.</div></div></div>
       <div className="grid g2" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <div className="card"><h3>Policy text</h3><textarea rows={22} value={text} onChange={(e) => setText(e.target.value)} readOnly={user.role !== 'finance'} style={{ fontFamily: 'ui-monospace,monospace', fontSize: 13 }} />
-          {user.role === 'finance' ? <div style={{ marginTop: 12 }}><button className="btn" disabled={busy} onClick={save}>{busy ? <span className="spin" /> : <Save size={16} />} Compile and save</button></div> : <div className="muted" style={{ marginTop: 8 }}>Only finance can edit the policy.</div>}
+          {user.role === 'finance' ? <div style={{ marginTop: 12 }}><button className="btn primary" disabled={busy} onClick={save}>{busy ? <span className="spin" /> : <Save size={16} />} Compile and save</button></div> : <div className="muted" style={{ marginTop: 8 }}>Only finance can edit the policy.</div>}
           {msg?.err && <div className="err">{msg.err}</div>}{msg?.ok && <div className="ok">{msg.ok}</div>}</div>
         <div className="card"><h3>Compiled rules ({rules.length})</h3>{rules.map((r: any) => (
           <div key={r.id} style={{ padding: '9px 0', borderBottom: '1px solid #f0f1f6' }}><span className="chip low">{r.type.replace(/_/g, ' ')}</span> <span className="muted">clause {r.clause_id}</span>{r.amount != null && <b> Rs. {Number(r.amount).toLocaleString('en-IN')}</b>}{r.per && <span className="muted"> per {r.per}</span>}{r.category && <span className="muted"> · {r.category}</span>}{r.days && <b> {r.days} days</b>}
@@ -85,8 +86,8 @@ export function EvalPage({ user }: { user: User }) {
   const res = r?.result;
   return (
     <>
-      <div className="top"><div><h1>Fraud-catch eval suite</h1><div className="sub">Labelled synthetic receipts, seeded and reproducible. Measures what the detectors really catch, including the cases they miss.</div></div>
-        {user.role === 'finance' && <button className="btn" disabled={busy} onClick={run}>{busy ? <span className="spin" /> : <Play size={16} />} {busy ? 'Running (about 30s)...' : 'Run evaluation'}</button>}</div>
+      <div className="top"><div><div className="crumb">Workspace</div><h1>Fraud-catch eval suite</h1><div className="sub">Labelled synthetic receipts, seeded and reproducible. Measures what the detectors really catch, including the cases they miss.</div></div>
+        {user.role === 'finance' && <button className="btn primary" disabled={busy} onClick={run}>{busy ? <span className="spin" /> : <Play size={16} />} {busy ? 'Running (about 30s)...' : 'Run evaluation'}</button>}</div>
       {err && <div className="err">{err}</div>}
       {!res ? <div className="card empty">No run yet. {user.role === 'finance' ? 'Press "Run evaluation".' : 'Ask finance to run it.'}</div> : <>
         <div className="grid g5" style={{ gridTemplateColumns: 'repeat(4,1fr)' }}>
@@ -105,7 +106,7 @@ export function SystemPage() {
   useEffect(() => { api('/admin/queue').then(setQ); api('/admin/audit').then(setA); }, []);
   return (
     <>
-      <div className="top"><div><h1>Audit trail and queue</h1><div className="sub">Every decision is logged in a hash-chained, append-only audit log. Background work runs on a retrying job queue.</div></div></div>
+      <div className="top"><div><div className="crumb">Workspace</div><h1>Audit trail and queue</h1><div className="sub">Every decision is logged in a hash-chained, append-only audit log. Background work runs on a retrying job queue.</div></div></div>
       <div className="grid g2" style={{ gridTemplateColumns: '1fr 2fr' }}>
         <div className="card"><h3>Job queue</h3>{!q ? <span className="spin" /> : <>
           <div className="kv"><span>Mode</span><b>{q.counts.mode}</b>{['waiting', 'active', 'delayed', 'completed', 'failed'].map((k) => q.counts[k] != null && <><span key={k}>{k}</span><b>{q.counts[k]}</b></>)}</div>
