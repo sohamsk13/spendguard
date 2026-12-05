@@ -43,7 +43,7 @@ export class Seeder implements OnModuleInit {
       await this.db.q('INSERT INTO users(email,name,role,team,home_city,password_hash) VALUES($1,$2,$3,$4,$5,$6)', [email, name, role, team, city, hash]);
     await this.db.q('INSERT INTO policies(version, text, compiled) VALUES(1, $1, NULL)', [DEFAULT_POLICY]);
     this.ai.json('/v1/policy/compile', { text: DEFAULT_POLICY }, 60000).then((c) => this.db.q('UPDATE policies SET compiled=$1 WHERE version=1', [JSON.stringify(c)])).catch(() => this.log.warn('policy compile deferred'));
-    await this.db.q(`INSERT INTO work_schedule(employee_id, day, city) SELECT u.id, d::date, u.home_city FROM users u, generate_series(CURRENT_DATE-170, CURRENT_DATE+14, interval '1 day') d WHERE extract(isodow from d) < 6 AND u.role <> 'finance'`);
+    await this.db.q(`INSERT INTO work_schedule(employee_id, day, city) SELECT u.id, d::date, u.home_city FROM users u, generate_series(CURRENT_DATE-170, CURRENT_DATE+14, interval '1 day') d WHERE extract(isodow from d) < 6`);
     await this.history();
     this.log.log('Seed complete');
   }

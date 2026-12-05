@@ -20,6 +20,7 @@ export class DemoController {
   async run(@Me() u: AuthUser) {
     const me = await this.db.one('SELECT home_city FROM users WHERE id=$1', [u.id]);
     const city = me?.home_city || 'Pune';
+    await this.db.q(`INSERT INTO work_schedule(employee_id, day, city) SELECT $1, d::date, $2 FROM generate_series(CURRENT_DATE-30, CURRENT_DATE+1, interval '1 day') d WHERE extract(isodow from d) < 6 AND NOT EXISTS (SELECT 1 FROM work_schedule w WHERE w.employee_id=$1 AND w.day=d::date)`, [u.id, city]);
     const base = Math.floor(Math.random() * 90000) + 1000;
     const out: any[] = [];
     const synth = async (body: any, maxTotal = 100000) => {

@@ -55,6 +55,8 @@ Other features: policy editor (finance), "Ask finance" chat that turns questions
 docker compose up --build        # web on :5173, api on :4000, ai on :8000
 ```
 
+**Live demo:** https://spendguard-web-sk13.onrender.com (free tier, first load can take about a minute while services wake up).
+
 Demo logins (password `demo1234`): `vikram@spendguard.demo` (finance), `anita@spendguard.demo` (manager), `priya@spendguard.demo` (employee). The "Run fraud demo" button submits nine synthetic receipts, one per scenario.
 
 Without Docker: start Postgres and Redis, then

@@ -84,11 +84,17 @@ def parse(text: str) -> dict:
         if total is not None:
             break
     tax = 0.0
+    parts = {}
     for l in lines:
-        if re.search(r"\b(cgst|sgst|igst|gst)\b", l, re.I) and not re.search(r"gstin|gst\s*no", l, re.I):
+        m = re.search(r"\b(cgst|sgst|igst|gst)\b", l, re.I)
+        if m and not re.search(r"gstin|gst\s*no", l, re.I):
             nums = re.findall(r"\d[\d,]*\.\d{2}", l)
             if nums:
-                tax += num(nums[-1])
+                parts[m.group(1).lower()] = parts.get(m.group(1).lower(), 0) + num(nums[-1])
+    tax = sum(parts.values())
+    # OCR sometimes drops one half of a CGST/SGST pair; the halves are always equal
+    if ("cgst" in parts) != ("sgst" in parts) and "igst" not in parts and "gst" not in parts:
+        tax = 2 * (parts.get("cgst") or parts.get("sgst"))
     subtotal = None
     for l in lines:
         if re.search(r"sub\s*-?total", l, re.I):
