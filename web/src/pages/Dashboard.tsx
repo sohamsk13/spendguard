@@ -16,6 +16,9 @@ export function DemoButton({ onDone }: { onDone?: () => void }) {
       <button className="btn" disabled={busy} onClick={async () => { setBusy(true); setErr(''); try { await api('/demo/scenarios', { method: 'POST' }); onDone?.(); nav('/claims'); } catch (e: any) { setErr(e.message); } setBusy(false); }}>
         {busy ? <span className="spin" /> : <Sparkles size={16} />} Run fraud demo (9 synthetic receipts)
       </button>
+      {JSON.parse(localStorage.getItem('sg_user') || '{}').role === 'finance' && (
+        <button className="btn ghost" disabled={busy} onClick={async () => { if (!confirm('Delete all demo claims?')) return; setBusy(true); setErr(''); try { await api('/demo/reset', { method: 'POST' }); onDone?.(); } catch (e: any) { setErr(e.message); } setBusy(false); }}>Reset demo data</button>
+      )}
       {err && <div className="err">{err}</div>}
     </>
   );

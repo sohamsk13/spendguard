@@ -48,6 +48,15 @@ export function NewClaim() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const ref = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const [preview, setPreview] = useState('');
+  const pick = (f?: File | null) => {
+    setErr('');
+    if (!f) { setFile(null); setPreview(''); return; }
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setErr('Receipt must be a JPEG, PNG or WebP image'); return; }
+    if (f.size > 6 * 1024 * 1024) { setErr('Image is larger than 6 MB'); return; }
+    setFile(f); setPreview(URL.createObjectURL(f));
+  };
   const idem = useRef(crypto.randomUUID());
   const submit = async () => {
     setBusy(true); setErr('');
@@ -61,11 +70,12 @@ export function NewClaim() {
     <>
       <div className="top"><div><h1>New claim</h1><div className="sub">Upload the bill and enter what you are claiming. The AI does the rest.</div></div></div>
       <div className="card" style={{ maxWidth: 640 }}>
-        <div className="drop" onClick={() => ref.current?.click()}>
-          <UploadCloud size={30} color="#4f46e5" /><div><b>{file ? file.name : 'Click to choose a receipt image'}</b></div><div className="muted">JPEG, PNG or WebP, up to 6 MB</div>
-          <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
+        <div className="drop" style={over ? { borderColor: '#4f46e5', background: '#eef2ff' } : undefined} onClick={() => ref.current?.click()} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}>
+          {preview && <img src={preview} alt="Receipt preview" style={{ maxHeight: 220, maxWidth: '100%', borderRadius: 8 }} />}
+          <UploadCloud size={30} color="#4f46e5" /><div><b>{file ? file.name : 'Drop a receipt here or click to choose'}</b></div><div className="muted">JPEG, PNG or WebP, up to 6 MB</div>
+          <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => pick(e.target.files?.[0])} />
         </div>
-        <label>Amount you are claiming (Rs.)</label><input type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 620" />
+        <label>Amount you are claiming (Rs.)</label><input type="number" min="1" max="1000000" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 620" />
         <div className="row" style={{ alignItems: 'flex-start' }}><div className="sp"><label>Category (optional)</label><select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Let AI decide</option>{['Meals', 'Travel', 'Lodging', 'Supplies', 'Other'].map((c) => <option key={c}>{c}</option>)}</select></div><div className="sp"><label>Expense date (optional)</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div></div>
         <label>Note (optional)</label><input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
         {err && <div className="err">{err}</div>}

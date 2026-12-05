@@ -1,9 +1,10 @@
 import { Controller, Post, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { AuthGuard, AuthUser, Me } from './auth';
+import { AuthGuard, AuthUser, Me, Roles } from './auth';
 import { Db } from './db.service';
 import { AiClient } from './ai.client';
 import { ClaimsController } from './claims.controller';
+import { Audit } from './audit.service';
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 function weekdayAgo(n: number) { const d = new Date(); let c = 0; while (c < n) { d.setUTCDate(d.getUTCDate() - 1); if (![0, 6].includes(d.getUTCDay())) c++; } return ymd(d); }
@@ -12,7 +13,21 @@ function lastSaturday() { const d = new Date(); do { d.setUTCDate(d.getUTCDate()
 @Controller('demo')
 @UseGuards(AuthGuard)
 export class DemoController {
-  constructor(private db: Db, private ai: AiClient, private claims: ClaimsController) {}
+  constructor(private db: Db, private ai: AiClient, private claims: ClaimsController, private audit: Audit) {}
+
+  /** Deletes all claims created by the fraud demo so the next run starts clean. */
+  @Post('reset')
+  @Roles('finance')
+  async reset(@Me() u: AuthUser) {
+    const ids = (await this.db.q('SELECT id, receipt_id FROM claims WHERE is_demo = TRUE')) as any[];
+    if (ids.length) {
+      await this.db.q('DELETE FROM pipeline_events WHERE claim_id = ANY($1::int[])', [ids.map((r) => r.id)]);
+      await this.db.q('DELETE FROM claims WHERE is_demo = TRUE');
+      await this.db.q('DELETE FROM receipts WHERE id = ANY($1::uuid[])', [ids.map((r) => r.receipt_id).filter(Boolean)]);
+    }
+    await this.audit.log(u.email, 'demo.reset', 'claim', 'demo', { deleted: ids.length });
+    return { deleted: ids.length };
+  }
 
   /** Creates one claim per fraud scenario from synthetic receipts, as the signed-in user. */
   @Post('scenarios')
