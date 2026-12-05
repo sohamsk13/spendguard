@@ -58,6 +58,34 @@ export class ClaimsController {
     return this.db.q(`SELECT ${LIST_COLS} FROM claims c JOIN users u ON u.id=c.employee_id WHERE ${where} ORDER BY c.id DESC LIMIT $${params.length}`, params);
   }
 
+  @Get('export')
+  @Roles('manager', 'finance')
+  async exportClaims(@Me() u: AuthUser, @Query('format') format = 'csv', @Query('status') status = 'approved', @Res() res: any) {
+    const s = this.scope(u);
+    const params = [...s.params];
+    let where = s.sql;
+    if (status !== 'all') { params.push(status); where += ` AND c.status = $${params.length}`; }
+    const rows = await this.db.q(`SELECT ${LIST_COLS} FROM claims c JOIN users u ON u.id=c.employee_id WHERE ${where} ORDER BY c.id`, params);
+    await this.audit.log(u.email, 'claims.export', 'claim', 'bulk', { format, status, rows: rows.length });
+    const esc = (v: any) => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const d = (v: any) => (v ? new Date(v).toISOString().slice(0, 10) : '');
+    if (format === 'tally') {
+      const x = (t: any) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const vouchers = rows.map((r: any) => {
+        const date = d(r.expense_date || r.submitted_at).replace(/-/g, '');
+        const amt = Number(r.claimed_amount).toFixed(2);
+        return `<TALLYMESSAGE><VOUCHER VCHTYPE="Payment" ACTION="Create"><DATE>${date}</DATE><VOUCHERTYPENAME>Payment</VOUCHERTYPENAME><VOUCHERNUMBER>SG-${r.id}</VOUCHERNUMBER><NARRATION>${x(r.employee)} - ${x(r.merchant || r.category)}</NARRATION>` +
+          `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${x(r.category || 'Other')} Expenses</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${amt}</AMOUNT></ALLLEDGERENTRIES.LIST>` +
+          `<ALLLEDGERENTRIES.LIST><LEDGERNAME>Employee Reimbursements</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${amt}</AMOUNT></ALLLEDGERENTRIES.LIST></VOUCHER></TALLYMESSAGE>`;
+      }).join('');
+      const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC><REQUESTDATA>${vouchers}</REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+      return res.set({ 'Content-Type': 'application/xml', 'Content-Disposition': 'attachment; filename="spendguard-tally.xml"' }).send(xml);
+    }
+    const head = ['id', 'date', 'employee', 'team', 'category', 'merchant', 'claimed_amount', 'receipt_total', 'status', 'risk', 'flags'];
+    const lines = rows.map((r: any) => [r.id, d(r.expense_date), r.employee, r.team, r.category, r.merchant, r.claimed_amount, r.receipt_total, r.status, r.risk, (r.flags || []).map((f: any) => f.code || f).join('|')].map(esc).join(','));
+    res.set({ 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="spendguard-claims.csv"' }).send([head.join(','), ...lines].join('\n'));
+  }
+
   @Get('queue')
   @Roles('manager', 'finance')
   async queue(@Me() u: AuthUser) {

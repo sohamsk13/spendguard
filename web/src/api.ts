@@ -26,3 +26,10 @@ export const STATUS: Record<string, { label: string; cls: string }> = {
   submitted: { label: 'Queued', cls: 'gray' }, processing: { label: 'Analyzing', cls: 'blue' }, auto_approved: { label: 'Auto-approved', cls: 'green' },
   needs_review: { label: 'Needs review', cls: 'amber' }, approved: { label: 'Approved', cls: 'green' }, rejected: { label: 'Rejected', cls: 'red' }, failed: { label: 'Failed', cls: 'red' },
 };
+
+export async function download(path: string, filename: string) {
+  const r = await fetch(API + path, { headers: { Authorization: `Bearer ${auth.token}` } });
+  if (!r.ok) throw new Error('Export failed');
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+}

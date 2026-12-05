@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Bot, CheckCircle2, FileSearch, Gavel, ScanText, ShieldAlert, UploadCloud, Scale, ArrowLeft } from 'lucide-react';
-import { API, api, auth, inr, inr2, receiptUrl, STATUS, User } from '../api';
+import { API, api, download, auth, inr, inr2, receiptUrl, STATUS, User } from '../api';
 import { DemoButton, FLAG_LABEL } from './Dashboard';
 
 export const Status = ({ s }: { s: string }) => <span className={'chip ' + (STATUS[s]?.cls || 'gray')}>{STATUS[s]?.label || s}</span>;
@@ -21,7 +21,7 @@ export function Claims({ user, queue }: { user: User; queue?: boolean }) {
     <>
       <div className="top">
         <div><h1>{queue ? 'Review queue' : staff ? 'All claims' : 'My claims'}</h1><div className="sub">{queue ? 'Sorted by AI risk score. Open a claim to see why it was flagged.' : 'Newest first. Statuses update live while the AI works.'}</div></div>
-        <div className="row">{!staff && <Link to="/new" className="btn ghost">Upload a receipt</Link>}<DemoButton onDone={load} /></div>
+        <div className="row">{!staff && <Link to="/new" className="btn ghost">Upload a receipt</Link>}{staff && !queue && <><button className="btn ghost" onClick={() => download('/claims/export?format=csv&status=all', 'spendguard-claims.csv')}>Export CSV</button><button className="btn ghost" onClick={() => download('/claims/export?format=tally&status=approved', 'spendguard-tally.xml')}>Export Tally</button></>}<DemoButton onDone={load} /></div>
       </div>
       <div className="card">
         {!rows ? <div className="empty"><span className="spin" /></div> : rows.length === 0 ? <div className="empty">Nothing here yet. Run the fraud demo to see the AI work.</div> : (
