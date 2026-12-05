@@ -15,7 +15,7 @@ function Login() {
   useEffect(() => { api('/auth/demo-users').then((d) => { setDemo(d); setWaking(false); }).catch(() => setTimeout(() => location.reload(), 8000)); }, []);
   const go = async (email: string) => {
     setBusy(email); setErr('');
-    try { const r = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password: 'demo1234' }) }); auth.set(r.token, r.user); nav(r.user.role === 'employee' ? '/claims' : '/'); }
+    try { const r = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password: 'demo1234' }) }); auth.set(r.token, r.user); window.location.assign(r.user.role === 'employee' ? '/claims' : '/'); }
     catch (e: any) { setErr(e.message); setBusy(''); }
   };
   const icons: any = { finance: <Wallet size={20} />, manager: <UserCog size={20} />, employee: <Briefcase size={20} /> };
