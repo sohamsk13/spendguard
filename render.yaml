@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: spendguard-ai
+    name: spendguard-ai-sk13
     runtime: docker
     plan: free
     rootDir: ai-service
@@ -9,7 +9,7 @@ services:
       - key: LLM_API_KEY      # optional: Groq or any OpenAI-compatible key
         sync: false
   - type: web
-    name: spendguard-api
+    name: spendguard-api-sk13
     runtime: node
     plan: free
     rootDir: api
@@ -35,7 +35,7 @@ services:
     plan: free
     ipAllowList: []
   - type: web
-    name: spendguard-web
+    name: spendguard-web-sk13
     runtime: static
     rootDir: web
     buildCommand: npm install --include=dev && npm run build
