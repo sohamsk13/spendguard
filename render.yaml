@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: spendguard-ai
+    runtime: docker
+    plan: free
+    rootDir: ai-service
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_API_KEY      # optional: Groq or any OpenAI-compatible key
+        sync: false
+  - type: web
+    name: spendguard-api
+    runtime: node
+    plan: free
+    rootDir: api
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: node dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: AI_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: spendguard-redis
+          property: connectionString
+  - type: keyvalue
+    name: spendguard-redis
+    plan: free
+    ipAllowList: []
+  - type: web
+    name: spendguard-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
