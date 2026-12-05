@@ -47,15 +47,15 @@ export default function Dashboard({ user }: { user: User }) {
         <div className="card"><h3>Weekly spend vs flagged spend</h3>
           <ResponsiveContainer width="100%" height={260}><AreaChart data={d.trend}><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4f46e5" stopOpacity={0.35} /><stop offset="100%" stopColor="#4f46e5" stopOpacity={0} /></linearGradient></defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef0f5" /><XAxis dataKey="week" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? v / 1000 + 'k' : v)} /><Tooltip formatter={(v: any) => inr(v)} />
-            <Area dataKey="spend" name="Spend" stroke="#4f46e5" fill="url(#a)" strokeWidth={2} /><Area dataKey="flagged" name="Flagged" stroke="#ef4444" fill="#ef444422" strokeWidth={2} /></AreaChart></ResponsiveContainer></div>
+            <Area isAnimationActive={false} dataKey="spend" name="Spend" stroke="#4f46e5" fill="url(#a)" strokeWidth={2} /><Area isAnimationActive={false} dataKey="flagged" name="Flagged" stroke="#ef4444" fill="#ef444422" strokeWidth={2} /></AreaChart></ResponsiveContainer></div>
         <div className="card"><h3>Spend by category</h3>
-          <ResponsiveContainer width="100%" height={260}><PieChart><Pie data={d.by_category} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={3}>{d.by_category.map((_: any, i: number) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip formatter={(v: any) => inr(v)} /></PieChart></ResponsiveContainer>
+          <ResponsiveContainer width="100%" height={260}><PieChart><Pie isAnimationActive={false} data={d.by_category} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={3}>{d.by_category.map((_: any, i: number) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip formatter={(v: any) => inr(v)} /></PieChart></ResponsiveContainer>
           <div className="row" style={{ justifyContent: 'center', gap: 14 }}>{d.by_category.map((c: any, i: number) => <span key={c.name} className="muted"><b style={{ color: COLORS[i % COLORS.length] }}>●</b> {c.name}</span>)}</div></div>
       </div>
       <div className="grid g3" style={{ marginTop: 16 }}>
         <div className="card"><h3>What the AI caught</h3>
           {d.flag_types.length === 0 && <div className="muted">No flags in this period.</div>}
-          <ResponsiveContainer width="100%" height={Math.max(120, d.flag_types.length * 34)}><BarChart data={d.flag_types.map((f: any) => ({ ...f, name: FLAG_LABEL[f.code] || f.code }))} layout="vertical" margin={{ left: 40 }}><XAxis type="number" hide /><YAxis type="category" dataKey="name" tick={{ fontSize: 12 }} width={130} /><Tooltip /><Bar dataKey="n" fill="#7c3aed" radius={6} barSize={14} /></BarChart></ResponsiveContainer></div>
+          <ResponsiveContainer width="100%" height={Math.max(120, d.flag_types.length * 34)}><BarChart data={d.flag_types.map((f: any) => ({ ...f, name: FLAG_LABEL[f.code] || f.code }))} layout="vertical" margin={{ left: 40 }}><XAxis type="number" hide /><YAxis type="category" dataKey="name" tick={{ fontSize: 12 }} width={130} /><Tooltip /><Bar isAnimationActive={false} dataKey="n" fill="#7c3aed" radius={6} barSize={14} /></BarChart></ResponsiveContainer></div>
         <div className="card"><h3>Spend by team</h3>
           {d.by_team.map((t: any) => <div key={t.name} style={{ marginBottom: 12 }}><div className="row"><b>{t.name}</b><span className="sp" /><span>{inr(t.value)}</span></div><div className="bar"><i style={{ width: (t.value / d.by_team[0].value) * 100 + '%' }} /></div></div>)}</div>
         <div className="card"><h3>Top spenders</h3>

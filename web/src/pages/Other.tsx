@@ -43,7 +43,7 @@ export function Ask() {
             <div className="muted" style={{ marginTop: 4 }}>{t.explanation} · scope: {t.scope} · via {t.mode === 'llm' ? 'LLM' : 'rule parser'}</div>
             {t.rows.length === 0 ? <div className="empty">No matching claims.</div> : <>
               <table style={{ marginTop: 10 }}><thead><tr>{t.columns.map((c: string) => <th key={c}>{c}</th>)}</tr></thead><tbody>{t.rows.map((r: any, n: number) => <tr key={n}>{t.columns.map((c: string) => <td key={c}>{['total', 'avg_claim'].includes(c) ? inr(r[c]) : String(r[c])}</td>)}</tr>)}</tbody></table>
-              {t.rows.length > 1 && t.columns.includes('total') && <ResponsiveContainer width="100%" height={Math.max(120, t.rows.length * 30)}><BarChart data={t.rows.map((r: any) => ({ name: r[t.columns[0]], total: Number(r.total) }))} layout="vertical" margin={{ left: 60 }}><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} /><Tooltip formatter={(v: any) => inr(v)} /><Bar dataKey="total" fill="#4f46e5" radius={6} barSize={14} /></BarChart></ResponsiveContainer>}</>}
+              {t.rows.length > 1 && t.columns.includes('total') && <ResponsiveContainer width="100%" height={Math.max(120, t.rows.length * 30)}><BarChart data={t.rows.map((r: any) => ({ name: r[t.columns[0]], total: Number(r.total) }))} layout="vertical" margin={{ left: 60 }}><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} /><Tooltip formatter={(v: any) => inr(v)} /><Bar isAnimationActive={false} dataKey="total" fill="#4f46e5" radius={6} barSize={14} /></BarChart></ResponsiveContainer>}</>}
             <div className="sql">{t.sql}</div></>}
         </div>))}
     </>
