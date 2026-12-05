@@ -21,7 +21,7 @@ export function Claims({ user, queue }: { user: User; queue?: boolean }) {
     <>
       <div className="top">
         <div><h1>{queue ? 'Review queue' : staff ? 'All claims' : 'My claims'}</h1><div className="sub">{queue ? 'Sorted by AI risk score. Open a claim to see why it was flagged.' : 'Newest first. Statuses update live while the AI works.'}</div></div>
-        <div className="row">{!staff && <Link to="/new" className="btn ghost">Upload a receipt</Link>}{staff && !queue && <><button className="btn ghost" onClick={() => download('/claims/export?format=csv&status=all', 'spendguard-claims.csv')}>Export CSV</button><button className="btn ghost" onClick={() => download('/claims/export?format=tally&status=approved', 'spendguard-tally.xml')}>Export Tally</button></>}<DemoButton onDone={load} /></div>
+        <div className="row">{!staff && <><Link to="/new" className="btn ghost">Upload a receipt</Link><span className="demo-warn inline">Demo only: synthetic data, no real receipts.</span></>}{staff && !queue && <><button className="btn ghost" onClick={() => download('/claims/export?format=csv&status=all', 'spendguard-claims.csv')}>Export CSV</button><button className="btn ghost" onClick={() => download('/claims/export?format=tally&status=approved', 'spendguard-tally.xml')}>Export Tally</button></>}<DemoButton onDone={load} /></div>
       </div>
       <div className="card">
         {!rows ? <div className="empty"><span className="spin" /></div> : rows.length === 0 ? <div className="empty">Nothing here yet. Run the fraud demo to see the AI work.</div> : (
@@ -70,6 +70,7 @@ export function NewClaim() {
     <>
       <div className="top"><div><h1>New claim</h1><div className="sub">Upload the bill and enter what you are claiming. The AI does the rest.</div></div></div>
       <div className="card" style={{ maxWidth: 640 }}>
+        <div className="demo-warn" role="note">Demo with synthetic data. Do not upload real receipts or personal or financial data.</div>
         <div className="drop" style={over ? { borderColor: '#4f46e5', background: '#eef2ff' } : undefined} onClick={() => ref.current?.click()} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]); }}>
           {preview && <img src={preview} alt="Receipt preview" style={{ maxHeight: 220, maxWidth: '100%', borderRadius: 8 }} />}
           <UploadCloud size={30} color="#4f46e5" /><div><b>{file ? file.name : 'Drop a receipt here or click to choose'}</b></div><div className="muted">JPEG, PNG or WebP, up to 6 MB</div>

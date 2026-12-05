@@ -30,6 +30,7 @@ function Login() {
       </div>
       <div className="lbox">
         <h1 style={{ fontSize: 22 }}>Try the live demo</h1>
+        <div className="demo-warn" role="note">Demo with synthetic data. Do not upload real receipts or personal or financial data.</div>
         <div className="sub">Pick a role. No signup. All data is synthetic.</div>
         {waking && <div className="muted row"><span className="spin" /> Waking the free-tier servers, up to a minute on first load...</div>}
         {demo.map((u) => (

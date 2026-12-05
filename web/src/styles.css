@@ -55,3 +55,5 @@ label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12p
 .spin{width:16px;height:16px;border:2px solid #c7d2fe;border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite;display:inline-block}@keyframes sp{to{transform:rotate(360deg)}}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .suggest button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin:0 6px 6px 0;color:#334155}.suggest button:hover{border-color:#818cf8;color:var(--brand)}
+
+.demo-warn{background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin:10px 0}.demo-warn.inline{margin:0}
