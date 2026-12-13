@@ -1,5 +1,7 @@
 # SpendGuard
 
+**Live demo: https://spendguard-web-sk13.onrender.com** — free tier, first load can take about a minute. Demo logins are below.
+
 AI expense reimbursement that reviews every claim before a human does. An employee uploads a receipt. The system reads it, checks it against the company policy, looks for fraud, and routes only the risky claims to a person, with the reason and the policy clause.
 
 All data in this repo is synthetic. Nothing comes from a real company.
