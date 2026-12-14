@@ -9,6 +9,11 @@ All data in this repo is synthetic. Nothing comes from a real company.
 ![Dashboard](docs/dashboard.png)
 ![Review queue](docs/queue.png)
 
+**Demo:** the button below the review queue submits nine synthetic receipts, one per fraud scenario, and the queue re-sorts by risk.
+
+https://github.com/user-attachments/assets/5188ec6a-2c11-483c-9a52-a7a0cfe584f1
+
+
 ## What it catches
 
 | Check | How |
